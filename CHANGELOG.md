@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## 2026-11-29 — デプロイ後にブラウザが古い画面を出さないようにする
+
+- nginx（本番）で `Cache-Control` を経路ごとに付ける。`index.html`（SPA で `index.html` に回す経路も含む）と、名前に版がないファイル（`/images/`・`/picsco/`・Django の `/static/`）は `no-cache`（毎回 ETag で確かめ、変わっていなければ 304）
+- Vite のビルドで名前にハッシュが付く `/assets/*` は `public, max-age=31536000, immutable`。`/assets/` で見つからないファイルは `index.html` に回さず 404 にする
+- `/v1/api/`・`/admin/`・`/media/` には付けない（Django と元のファイルに任せる）
+- Django の `/static/` は、これまでもキャッシュの指定がなく長く覚えさせていなかったので、`ManifestStaticFilesStorage` には変えていない（`collectstatic --noinput` は起動時にもう実行している）
+
 ## 2026-11-24 — 一旦 Lab だけを公開
 
 - `src/lib/siteMode.ts` の `LAB_ONLY = true` で、Lab（`/lab`）・プライバシーポリシー（`/privacy`）・ピクスコの LP（`/picsco`）だけを出すようにした
