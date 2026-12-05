@@ -1,0 +1,12 @@
+# 毎日 04:00〜04:30（JST）。サーバーの時刻は UTC なので 19:00 UTC
+[Unit]
+Description=Daily MuyBien OS security updates at 04:00 JST
+
+[Timer]
+OnCalendar=*-*-* 19:00:00 UTC
+RandomizedDelaySec=30min
+# 止まっていた間の分を、起動直後に取り戻さない（昼に再起動しないため）
+Persistent=false
+
+[Install]
+WantedBy=timers.target

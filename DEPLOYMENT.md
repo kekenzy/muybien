@@ -177,6 +177,20 @@ make prod-deploy
 4. サーバー上で `scripts/deploy_lightsail.sh` を実行
 5. `docker compose -f docker-compose.prod.yml up --build -d`
 
+### サーバーへ送るもの・送らないもの
+
+除外の設定は `scripts/config.sh` の `RSYNC_EXCLUDES`。本番で使うものだけを送る。
+
+| 送る | 送らない |
+|------|----------|
+| `docker-compose.prod.yml`・`myapp-api/`・`myapp-db/`・`nginx/`・`scripts/`・`deploy/` | `myapp-mobile/`（スマホアプリ）・`.claude/`（Claude Code の worktree など） |
+| `myapp-web/app/dist/`（nginx が配る） | `myapp-web/` のそのほか（`src/`・`package.json` など） |
+| | ルートの `*.md`・`docs/`・`env.prod.example`・`.git`・`.env*`・`node_modules` |
+
+- 除外したパスは `--delete` でも本番から消えない。除外を足したら、本番に残った分は手で消す。
+  （2026-12-05 に、以前に送られていた `myapp-mobile/`（ビルドを含めて 3.1GB）を本番から消した）
+- 送る前に中身を確かめるときは、`deploy.sh` と同じ除外で `rsync -avzn --delete` を流す（`-n` で何も変えない）。
+
 ### デプロイ後の確認
 
 ```bash

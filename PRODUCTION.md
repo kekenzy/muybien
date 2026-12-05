@@ -426,6 +426,120 @@ ssh muy 'cd /home/ec2-user/muybien && sudo docker compose -f docker-compose.prod
 
 ---
 
+## OS のセキュリティ更新（自動）
+
+2026-12-05 に設定。毎月の保守に含める「OS のセキュリティ更新の自動化」。
+**アプリ側（Django・Vue・pip・npm）の更新はしない**（年1回のメンテナンスで行う）。
+
+### 動き
+
+| 項目 | 内容 |
+|------|------|
+| 何を入れるか | Amazon Linux 2023 の **セキュリティ更新だけ**（`dnf-automatic`、`upgrade_type = security`） |
+| いつ | **毎日 04:00〜04:30（JST）**（`muybien-os-update.timer`。サーバーの時刻は UTC なので 19:00 UTC） |
+| 再起動 | カーネルなど再起動が必要な更新が入ったら（`dnf needs-restarting -r`）、**そのまま自動で再起動**（1〜2分止まる） |
+| 再起動のあと | 起動時に `muybien-os-update-boot.service` がサイト（トップと `/v1/api/site-content`）を最大10分確かめる |
+| 失敗したとき | `[ALERT][MuyBienBase][error] OS のセキュリティ更新に失敗しました` を送る（[docs/ALERTS.md](docs/ALERTS.md) と同じ宛先・SES） |
+| サイトが戻らないとき | `[ALERT][MuyBienBase][error] OS 更新のあと、サイトが応答しません` / `…再起動のあと、サイトが戻っていません` |
+| 記録 | `/var/log/muybien-os-update.log`、`sudo journalctl -u muybien-os-update.service` |
+
+成功したとき・再起動したときはメールを送らない（ログだけ）。
+
+### 注意（Amazon Linux 2023 と 512MB の事情）
+
+- **AL2023 は既定で版が固定**される（入れたときの `system-release` の版）。そのままの `dnf-automatic` では新しいリリースの修正が1件も入らない。
+  そのため `/etc/dnf/vars/releasever` に `latest` を書き、最新リリースを追う。遅れは `sudo dnf check-release-update` で分かる。
+  （設定前は 2026-06-22 版のままで、セキュリティ更新が 138 件たまっていた）
+- **512MB では dnf がメモリ不足で落ちる**（最新版のメタデータを読むだけで約 150MB）。そのため **1GB のスワップファイル** `/swapfile` を足した（`/etc/fstab` に登録。zram より優先度を低く `pri=10`）。
+- 再起動でサイトが戻るよう、`docker-compose.prod.yml` の 3 コンテナすべてに `restart: unless-stopped` を付けている（以前は API だけ無かった）。
+
+### ファイル
+
+| ファイル | サーバー上の置き場所 |
+|----------|----------------------|
+| `deploy/os-update/automatic.conf` | `/etc/dnf/automatic.conf` |
+| `deploy/os-update/muybien-os-update.sh` | `/home/ec2-user/muybien/deploy/os-update/`（`run` / `after-boot`） |
+| `deploy/systemd/muybien-os-update.{service,timer}` | `/etc/systemd/system/` |
+| `deploy/systemd/muybien-os-update-boot.service` | `/etc/systemd/system/` |
+| `deploy/alert/muybien_alert.py` の `notify` | 失敗の通知に使う |
+
+`dnf-automatic` 付属の `dnf-automatic*.timer` は使わない（無効のまま）。
+
+### 入れ方（サーバーを作り直したとき。`ssh muy` で）
+
+`make prod-deploy` でファイルを置いたあと、1回だけ行う。
+
+```bash
+# 1. DB のバックアップ
+TS=$(TZ=Asia/Tokyo date +%Y%m%d%H%M)
+sudo docker exec muybien-db sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' | gzip > ~/backups/muybien_before_os_update_$TS.sql.gz
+
+# 2. スワップ 1GB
+sudo fallocate -l 1G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile
+sudo swapon --priority 10 /swapfile
+echo '/swapfile none swap defaults,pri=10 0 0' | sudo tee -a /etc/fstab
+
+# 3. dnf-automatic と設定
+sudo dnf install -y dnf-automatic
+echo latest | sudo tee /etc/dnf/vars/releasever
+cd /home/ec2-user/muybien
+chmod +x deploy/os-update/muybien-os-update.sh
+sudo cp deploy/os-update/automatic.conf /etc/dnf/automatic.conf
+sudo cp deploy/systemd/muybien-os-update.service deploy/systemd/muybien-os-update.timer \
+        deploy/systemd/muybien-os-update-boot.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable muybien-os-update-boot.service
+sudo systemctl enable --now muybien-os-update.timer
+
+# 4. 手動で1回動かす（再起動が必要なら、そのまま再起動する）
+sudo systemctl start --no-block muybien-os-update.service
+sudo tail -f /var/log/muybien-os-update.log
+```
+
+### 確かめ方
+
+```bash
+systemctl list-timers muybien-os-update.timer      # 次に動く時刻
+sudo tail -n 50 /var/log/muybien-os-update.log     # 前回の結果
+sudo dnf -q updateinfo list --security | wc -l     # 残っているセキュリティ更新（0 が正常）
+sudo dnf -q needs-restarting -r                    # 再起動待ちが無いか
+# 通知のテスト（kekenzy＠gmail.com へ1通届く）
+sudo python3 deploy/alert/muybien_alert.py notify --kind error --force --summary 'テスト通知です（対応は不要です・OS 更新）' --body 'OS 更新の通知のテスト'
+```
+
+止めたいとき（大きな作業の前など）: `sudo systemctl stop muybien-os-update.timer`（戻すときは `start`）。
+
+---
+
+## ログの切り替えとジャーナルの上限
+
+2026-12-06 に設定。ディスク（20GB）がログで埋まらないようにする。
+
+| 対象 | 設定 | ファイル（サーバー上の置き場所） |
+|------|------|----------------------------------|
+| journald | 合計 **200MB まで**（`SystemMaxUse=200M`）、空きを 1GB 残す。設定前は 1.4GB あった | `deploy/journald/muybien.conf`（`/etc/systemd/journald.conf.d/muybien.conf`） |
+| コンテナのログ（json-file） | 1コンテナ **10MB × 3 世代**（最大 30MB） | `docker-compose.prod.yml` の `x-logging`。**コンテナを作り直したときに効く**（`make prod-deploy`） |
+| nginx のログ `/var/log/muybien-nginx/*.log` | 毎日・14日分・圧縮・`copytruncate` | `deploy/logrotate/muybien-nginx`（`/etc/logrotate.d/`） |
+| Django の `app.log` | 毎週・8週分・圧縮・`copytruncate` | `deploy/logrotate/muybien-django`（`/etc/logrotate.d/`） |
+
+- logrotate は OS 付属の `logrotate.timer`（毎日）で動く。
+- `copytruncate` なので、ファイル名は変わらない。nginx・Django を止めずに切り替えられ、fail2ban（`backend = polling`）は同じファイルを読み続ける。
+  ただし fail2ban はまだ本番に入っていない（[docs/ALERTS.md](docs/ALERTS.md)）。入れるときに、切り替えたあとも検知できることを確かめる。
+
+入れ方（`ssh muy` で、`cd /home/ec2-user/muybien`）:
+
+```bash
+sudo mkdir -p /etc/systemd/journald.conf.d
+sudo cp deploy/journald/muybien.conf /etc/systemd/journald.conf.d/muybien.conf
+sudo systemctl restart systemd-journald
+sudo journalctl --vacuum-size=200M && sudo journalctl --disk-usage
+
+sudo cp deploy/logrotate/muybien-nginx deploy/logrotate/muybien-django /etc/logrotate.d/
+sudo logrotate -d /etc/logrotate.d/muybien-nginx /etc/logrotate.d/muybien-django   # 試し（何もしない）
+```
+
+---
+
 ## `.env.prod` 記述例（本番・イメージ）
 
 実際の値は置き換えること。**このブロックをそのままコミットしない。**

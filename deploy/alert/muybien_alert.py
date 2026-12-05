@@ -7,6 +7,7 @@ Django の core/alerts.py と同じ件名・同じ宛先・同じメール送信
   ban   fail2ban が遮断したときに呼ぶ（deploy/fail2ban/action.d/muybien-alert.conf）
   tick  5分ごとに呼ぶ（systemd タイマー）。溜めた通知のまとめ送信と、サイトの死活確認
   test  テスト通知を1通送る
+  notify  任意の通知を1通送る（OS のセキュリティ更新 deploy/os-update/ から呼ぶ）
 
 件名: [ALERT][MuyBienBase][dos|intrusion|error|down] 要約
 """
@@ -257,6 +258,16 @@ def cmd_test(n, args):
     print(f'テスト通知を {n.to} へ送りました')
 
 
+def cmd_notify(n, args):
+    body = args.body
+    if args.body_file:
+        with open(args.body_file, encoding='utf-8', errors='replace') as f:
+            body = f.read()
+    ok = n.send(args.kind, args.summary, body or '-', force=args.force)
+    if not ok and args.force:
+        sys.exit(1)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--env-file', default=os.environ.get('MUYBIEN_ENV_FILE', DEFAULT_ENV_FILE))
@@ -279,6 +290,14 @@ def main(argv=None):
     p = sub.add_parser('test')
     p.add_argument('--kind', choices=KINDS, default='intrusion')
     p.set_defaults(func=cmd_test)
+
+    p = sub.add_parser('notify')
+    p.add_argument('--kind', choices=KINDS, default='error')
+    p.add_argument('--summary', required=True)
+    p.add_argument('--body', default='')
+    p.add_argument('--body-file', help='本文をファイルから読む')
+    p.add_argument('--force', action='store_true', help='間隔（ALERT_COOLDOWN_SECONDS）を空けずに送る')
+    p.set_defaults(func=cmd_notify)
 
     args = parser.parse_args(argv)
     n = Notifier(load_env(args.env_file), args.state_dir, dry_run=args.dry_run)

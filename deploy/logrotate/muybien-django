@@ -1,0 +1,11 @@
+# Django の app.log（コンテナから bind mount で書かれる）。コンテナを止めずに回すため copytruncate
+/home/ec2-user/muybien/myapp-api/django/log/*.log {
+    weekly
+    rotate 8
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+    su root root
+}
