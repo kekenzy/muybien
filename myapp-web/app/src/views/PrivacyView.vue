@@ -11,12 +11,10 @@
 
       <div class="space-y-10 text-sm text-gray-700 leading-relaxed">
         <section>
-          <h2 class="text-lg font-bold text-gray-900 mb-3">1. 事業者の名称・住所・代表者</h2>
+          <h2 class="text-lg font-bold text-gray-900 mb-3">1. 運営者の氏名・住所</h2>
           <dl class="grid grid-cols-[6.5rem_1fr] gap-x-4 gap-y-2">
-            <dt class="text-gray-500">名称</dt>
-            <dd>{{ OPERATOR_NAME }}</dd>
-            <dt class="text-gray-500">代表者</dt>
-            <dd>{{ REPRESENTATIVE }}</dd>
+            <dt class="text-gray-500">氏名</dt>
+            <dd>{{ OPERATOR_NAME }}（個人）</dd>
             <dt class="text-gray-500">住所</dt>
             <dd>ご請求があった場合に、遅滞なくお知らせします（第9項の窓口までご連絡ください）。</dd>
           </dl>
@@ -24,29 +22,27 @@
 
         <section>
           <h2 class="text-lg font-bold text-gray-900 mb-3">2. 取得する情報</h2>
-          <p class="mb-3">運営者は、次の情報を取得します。</p>
+          <p class="mb-3">
+            本サイトは個人のホームページで、お仕事のご依頼は受け付けていません。お問い合わせフォームもありません。運営者は、次の情報を取得します。
+          </p>
           <ul class="list-disc pl-5 space-y-2">
             <li>
-              <span class="font-medium text-gray-900">お問い合わせフォーム</span>：お名前、メールアドレス、件名、メッセージ本文、送信日時
-            </li>
-            <li>
-              <span class="font-medium text-gray-900">顧客ポータル（運営者からご案内したお客様のみ）</span>：氏名、メールアドレス、電話番号、会社名、ご予約の日時・備考、ログイン用のパスワード（暗号学的に変換して保存し、運営者も元のパスワードは分かりません）
-            </li>
-            <li>
-              <span class="font-medium text-gray-900">お支払い情報</span>：クレジットカード情報は決済代行会社 Stripe が直接取得し、運営者のサーバーには保存しません。運営者はカードのブランド・下4桁・有効期限など、Stripe から返される表示用の情報だけを扱います。
+              <span class="font-medium text-gray-900">Lab（運営者が招待した方のみが使う管理画面）</span>：お名前、メールアドレス、ログイン用のパスワード（暗号学的に変換して保存し、運営者も元のパスワードは分かりません）
             </li>
             <li>
               <span class="font-medium text-gray-900">アクセス時に自動で送信される情報</span>：IPアドレス、ブラウザの種類（ユーザーエージェント）、アクセス日時、閲覧したURLなど。サーバーのログとして記録します。
             </li>
           </ul>
+          <p class="mt-3">
+            {{ CLOSED_ON }}より前に、お問い合わせフォーム・顧客ポータル・お支払いの手続きで取得した情報（お名前、メールアドレス、電話番号、会社名、お問い合わせの内容、ご予約の内容など）は、ご連絡の記録として保管しています。新たには取得しません。
+          </p>
         </section>
 
         <section>
           <h2 class="text-lg font-bold text-gray-900 mb-3">3. 利用目的</h2>
           <ul class="list-disc pl-5 space-y-2">
-            <li>お問い合わせ・ご相談への回答、ご連絡のため</li>
-            <li>ご依頼いただいた業務の提供、ご予約の管理、料金のお支払い手続きのため</li>
-            <li>顧客ポータルへのログイン、パスワード設定・再設定のご案内メールの送信のため</li>
+            <li>Lab へのログイン、招待・パスワード設定・再設定のご案内メールの送信のため</li>
+            <li>以前にいただいたお問い合わせ・ご依頼についての記録と、ご本人からのご質問への回答のため</li>
             <li>不正アクセスの防止、障害の調査など、本サイトを安全に運営するため</li>
           </ul>
           <p class="mt-3">上記の目的以外に利用する場合は、あらかじめご本人の同意を得ます。</p>
@@ -81,12 +77,12 @@
                 </tr>
                 <tr class="border-b border-gray-100 align-top">
                   <td class="py-3 pr-4">Amazon Web Services, Inc.（Amazon SES）</td>
-                  <td class="py-3 pr-4">お問い合わせの受付通知・各種ご案内メールの送信</td>
+                  <td class="py-3 pr-4">Lab の招待・パスワード設定などのご案内メールの送信</td>
                   <td class="py-3">日本（東京リージョン）</td>
                 </tr>
                 <tr class="border-b border-gray-100 align-top">
                   <td class="py-3 pr-4">Stripe, Inc.</td>
-                  <td class="py-3 pr-4">クレジットカード決済（氏名・メールアドレスを顧客情報として登録します）</td>
+                  <td class="py-3 pr-4">以前のクレジットカード決済の記録（{{ CLOSED_ON }}より前に、氏名・メールアドレスを顧客情報として登録したもの。カード情報は Stripe が直接取得し、運営者のサーバーには保存していません）</td>
                   <td class="py-3">アメリカ合衆国</td>
                 </tr>
               </tbody>
@@ -155,13 +151,11 @@
         <section>
           <h2 class="text-lg font-bold text-gray-900 mb-3">9. お問い合わせ窓口</h2>
           <p>
-            個人情報の取り扱いに関するご質問・苦情・開示などの請求は、下記のメールアドレス、または
-            <router-link to="/contact" class="text-primary underline underline-offset-2 hover:opacity-80">お問い合わせフォーム</router-link>
-            から、件名に「個人情報について」とご記入のうえご連絡ください。
+            個人情報の取り扱いに関するご質問・苦情・開示などの請求は、下記のメールアドレスへ、件名に「個人情報について」とご記入のうえご連絡ください。
           </p>
           <dl class="grid grid-cols-[6.5rem_1fr] gap-x-4 gap-y-2 mt-3">
             <dt class="text-gray-500">窓口</dt>
-            <dd>{{ OPERATOR_NAME }}　個人情報お問い合わせ窓口</dd>
+            <dd>{{ OPERATOR_NAME }}</dd>
             <dt class="text-gray-500">メール</dt>
             <dd class="break-all">{{ CONTACT_EMAIL }}</dd>
           </dl>
@@ -176,7 +170,7 @@
 
         <p class="pt-6 border-t border-gray-100 text-right text-gray-500">
           制定日：{{ ESTABLISHED_ON }}<br />
-          最終改定日：{{ REVISED_ON }}
+          最終改定日：{{ REVISED_ON }}（運営者を Stella Studio から永井 謙史 個人に変更し、お仕事の受付をやめたことに合わせて改定）
         </p>
       </div>
     </article>
@@ -184,12 +178,14 @@
 </template>
 
 <script setup lang="ts">
-// 運営者は屋号 Stella Studio・代表者 永井 順子（全プロジェクト共通。2026-11-24 に永井 謙史から変更）
-const OPERATOR_NAME = 'Stella Studio'
-const REPRESENTATIVE = '永井 順子'
-// 個人情報の窓口（Stella Studio 共通）
-const CONTACT_EMAIL = 'stellastudio4xx＠gmail.com'
+// 2026-12-06 から、MuyBien は永井 謙史 個人のホームページ（Stella Studio とは分けた）。
+// 運営者・窓口は Stella Studio 共通のもの（2026-11-24〜）ではなく、永井 謙史 個人
+const OPERATOR_NAME = '永井 謙史'
+// 個人情報の窓口。＠は全角にして、そのままではメールアドレスとして拾われにくくする
+const CONTACT_EMAIL = 'kekenzy＠gmail.com'
+// お問い合わせフォーム・顧客ポータル・決済の受付をやめた日（lib/siteMode.ts の WORK_INTAKE）
+const CLOSED_ON = '2026年12月6日'
 // 制定日は公開日。改定したら REVISED_ON を更新する
 const ESTABLISHED_ON = '2026年11月13日'
-const REVISED_ON = '2026年11月24日'
+const REVISED_ON = '2026年12月6日'
 </script>

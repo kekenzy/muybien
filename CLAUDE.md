@@ -8,8 +8,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with th
 
 ## Project Overview
 
-**MuyBien** — 永井謙史のポートフォリオ・サービス紹介サイト。
-Django REST API + Vue 3 SPA 構成。**CSS は Tailwind CSS 4**（scoped CSS / SCSS は使わず、テンプレートにユーティリティクラスを記述）。主な機能はコンタクトフォーム（メール通知付き）。
+**MuyBien** — 永井謙史の個人のホームページ（2026-12-06 から仕事の受付はしない。Stella Studio とは分けた）と、管理画面の Lab。
+Django REST API + Vue 3 SPA 構成。**CSS は Tailwind CSS 4**（scoped CSS / SCSS は使わず、テンプレートにユーティリティクラスを記述）。
 
 ---
 
@@ -30,7 +30,10 @@ Django REST API + Vue 3 SPA 構成。**CSS は Tailwind CSS 4**（scoped CSS / S
 - 条件付きクラス結合は `src/lib/utils.ts` の `cn()` を使う
 - UI: `radix-vue` + `lucide-vue-next`（Tailwind で見た目を当てる）
 - ルーター: `/`, `/services`, `/portfolio`, `/profile`, `/contact`, `/privacy`, `/lab`, `/lab/login`
-- **2026-11-24 から Lab のみ公開**: `src/lib/siteMode.ts` の `LAB_ONLY = true` の間は `/lab`・`/privacy`・`/picsco` 以外（公開ページ・`/portal`）をルートから外し、`/lab` へ移す。戻すときは `false` にする
+- **公開範囲は `src/lib/siteMode.ts`**:
+  - `LAB_ONLY`（今は `false`）: `true` の間は `/lab`・`/privacy`・`/picsco` 以外をルートから外し、`/lab` へ移す（2026-11-24〜12-06 はこれ）
+  - `WORK_INTAKE`（今は `false`）: 仕事の受付（`/services`・`/contact`・`/portal`）を出すか。`false` の間はルート・メニュー・トップの受付中バッジと相談ボタン・実績の数字・CTA を出さず、開かれたらトップへ移す。API 側の `WORK_INTAKE_ENABLED` とそろえる
+- プライバシーポリシー（`/privacy`）の運営者・窓口は、Stella Studio 共通のものではなく永井 謙史 個人
 - axios で `/v1/api/` へリクエスト（Vite proxy 経由）
 
 **フロントのスタイル方針**
@@ -46,7 +49,7 @@ Django REST API + Vue 3 SPA 構成。**CSS は Tailwind CSS 4**（scoped CSS / S
 
 | Method | Path | 説明 |
 |--------|------|------|
-| POST | `/v1/api/contact` | コンタクトフォーム送信（メール通知・DB保存。`agree_privacy: true` 必須。IP ごとに 5 回/時まで） |
+| POST | `/v1/api/contact` | （`WORK_INTAKE_ENABLED` のときだけ。本番は閉じている）コンタクトフォーム送信（メール通知・DB保存。`agree_privacy: true` 必須。IP ごとに 5 回/時まで） |
 | POST | `/v1/api/auth/login` | Lab ログイン（JWT） |
 | POST | `/v1/api/auth/refresh` | JWT リフレッシュ |
 | GET | `/v1/api/auth/me` | ログイン中ユーザー（権限情報を含む） |
@@ -149,6 +152,7 @@ make prod-down              # 本番停止
 | `RDS_*` | PostgreSQL 接続情報 |
 | `CONTACT_NOTIFY_EMAIL` | コンタクト通知先メール |
 | `ADMIN_ENABLED` | `true` で本番でも Django Admin（`/admin/`）を有効化（既定は無効。ローカルは常に有効） |
+| `WORK_INTAKE_ENABLED` | `true` でお問い合わせ・顧客ポータルの API（`/v1/api/contact`・`/v1/api/portal/*`）を出す（既定は無効で 404。ローカルは既定で有効）。フロントの `WORK_INTAKE` とそろえる |
 | `FRONTEND_BASE_URL` | 招待メールのリンク先（本番は公開 URL。未設定だと localhost） |
 | `AWS_SES_*` | 本番メール送信用 AWS SES 設定 |
 | `ALERT_EMAIL` | 異常・攻撃の通知先（既定 kekenzy@gmail.com。件名 `[ALERT][MuyBienBase][種類] 要約`。詳細は [docs/ALERTS.md](docs/ALERTS.md)） |

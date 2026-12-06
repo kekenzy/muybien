@@ -2,7 +2,7 @@ import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import { clearTokens, isLoggedIn } from '../lib/auth'
 import { isPortalLoggedIn } from '../lib/portalAuth'
 import { canRead, clearPermissions, type MenuKey } from '../lib/permissions'
-import { LAB_ONLY } from '../lib/siteMode'
+import { LAB_ONLY, WORK_INTAKE } from '../lib/siteMode'
 
 const LAB_MENU_ROUTES: { menuKey: MenuKey; path: string }[] = [
   { menuKey: 'contacts', path: '/lab' },
@@ -20,11 +20,15 @@ const LAB_MENU_ROUTES: { menuKey: MenuKey; path: string }[] = [
 
 const publicRoutes: RouteRecordRaw[] = [
   { path: '/', component: () => import('../views/HomeView.vue') },
-  { path: '/services', component: () => import('../views/ServicesView.vue') },
   { path: '/portfolio', component: () => import('../views/PortfolioView.vue') },
   { path: '/profile', component: () => import('../views/ProfileView.vue') },
-  { path: '/contact', component: () => import('../views/ContactView.vue') },
   { path: '/news/:id', component: () => import('../views/AnnouncementDetailView.vue') },
+]
+
+// 仕事の受付のページ（WORK_INTAKE の間だけ出す。lib/siteMode.ts）
+const workIntakeRoutes: RouteRecordRaw[] = [
+  { path: '/services', component: () => import('../views/ServicesView.vue') },
+  { path: '/contact', component: () => import('../views/ContactView.vue') },
 ]
 
 const portalRoutes: RouteRecordRaw[] = [
@@ -69,6 +73,7 @@ const router = createRouter({
   routes: [
     // 公開ページ（LAB_ONLY の間は出さない。lib/siteMode.ts）
     ...(LAB_ONLY ? [] : publicRoutes),
+    ...(!LAB_ONLY && WORK_INTAKE ? workIntakeRoutes : []),
     { path: '/privacy', component: () => import('../views/PrivacyView.vue') },
     // 静的LP（public/picsco）。Viteは /picsco/ をSPAに落とすため index.html へハード遷移する
     {
@@ -180,11 +185,11 @@ const router = createRouter({
         },
       ],
     },
-    // 顧客ポータル（LAB_ONLY の間は出さない）
-    ...(LAB_ONLY ? [] : portalRoutes),
-    // LAB_ONLY の間、上にない URL（/・/profile・/portal など）は Lab へ移す。
-    // 未ログインなら beforeEach が /lab/login へ移す
-    ...(LAB_ONLY ? [{ path: '/:pathMatch(.*)*', redirect: '/lab' }] : []),
+    // 顧客ポータル（仕事の受付の一部。WORK_INTAKE の間だけ出す）
+    ...(!LAB_ONLY && WORK_INTAKE ? portalRoutes : []),
+    // 上にない URL は、LAB_ONLY の間は Lab へ（未ログインなら beforeEach が /lab/login へ移す）、
+    // そうでなければトップへ移す（WORK_INTAKE でないときの /services・/contact・/portal も含む）
+    { path: '/:pathMatch(.*)*', redirect: LAB_ONLY ? '/lab' : '/' },
   ],
   scrollBehavior: () => ({ top: 0 }),
 })

@@ -157,8 +157,8 @@
       </div>
     </section>
 
-    <!-- CTA -->
-    <section class="py-24 px-6 bg-[#080c14]">
+    <!-- CTA（お問い合わせへの誘導なので、WORK_INTAKE のときだけ。lib/siteMode.ts） -->
+    <section v-if="WORK_INTAKE" class="py-24 px-6 bg-[#080c14]">
       <div class="max-w-2xl mx-auto text-center">
         <h2 class="text-3xl sm:text-4xl font-black text-white mb-6 leading-tight whitespace-pre-line">
           {{ texts.profile_cta_title || '一緒に何か\nつくりませんか？' }}
@@ -179,6 +179,7 @@
 import { onMounted, ref } from 'vue'
 import { fetchSiteContent, type ContentItem } from '../lib/api'
 import { safeUrl } from '../lib/utils'
+import { WORK_INTAKE } from '../lib/siteMode'
 
 interface ValueItem {
   emoji: string

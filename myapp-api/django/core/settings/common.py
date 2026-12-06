@@ -6,6 +6,11 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__fil
 DEBUG = False
 # Django Admin は本番では既定で無効。必要なときだけ環境変数 ADMIN_ENABLED=true で一時的に有効にする
 ADMIN_ENABLED = os.environ.get('ADMIN_ENABLED', '').strip().lower() in ('1', 'true', 'yes')
+
+# 仕事の受付の API（お問い合わせ /v1/api/contact と顧客ポータル /v1/api/portal/*）。
+# 2026-12-06 から MuyBien は仕事を受け付けない個人のホームページなので、本番は既定で閉じる（URL ごと出さない）。
+# 再開するときは環境変数 WORK_INTAKE_ENABLED=true と、フロントの lib/siteMode.ts の WORK_INTAKE = true をそろえる
+WORK_INTAKE_ENABLED = os.environ.get('WORK_INTAKE_ENABLED', '').strip().lower() in ('1', 'true', 'yes')
 ALLOWED_HOSTS = ['*']
 USE_X_FORWARDED_HOST = True
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')

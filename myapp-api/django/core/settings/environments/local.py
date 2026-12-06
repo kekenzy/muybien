@@ -3,6 +3,8 @@ import os
 
 DEBUG = True
 ADMIN_ENABLED = True
+# ローカルでは、お問い合わせ・顧客ポータルの API とテストを動かせるように開けておく
+WORK_INTAKE_ENABLED = os.environ.get('WORK_INTAKE_ENABLED', 'true').strip().lower() in ('1', 'true', 'yes')
 SECRET_KEY = os.environ.get('SECRET_KEY', 'dev-insecure-secret-key-for-local-only')
 
 DATABASES = {
