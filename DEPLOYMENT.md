@@ -188,7 +188,8 @@ make prod-deploy
 | | ルートの `*.md`・`docs/`・`env.prod.example`・`.git`・`.env*`・`node_modules` |
 
 - 除外したパスは `--delete` でも本番から消えない。除外を足したら、本番に残った分は手で消す。
-  （2026-12-05 に、以前に送られていた `myapp-mobile/`（ビルドを含めて 3.1GB）を本番から消した）
+  （2026-12-06 に、以前に送られていた `myapp-mobile/`（ビルドを含めて 3.1GB）・ルートの `*.md`・`docs/`・`env.prod.example`・
+  `myapp-web/` の dist 以外を本番から消した。ディスクの使用は 54% → 30%）
 - 送る前に中身を確かめるときは、`deploy.sh` と同じ除外で `rsync -avzn --delete` を流す（`-n` で何も変えない）。
 
 ### デプロイ後の確認

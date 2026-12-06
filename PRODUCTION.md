@@ -452,6 +452,13 @@ ssh muy 'cd /home/ec2-user/muybien && sudo docker compose -f docker-compose.prod
   （設定前は 2026-06-22 版のままで、セキュリティ更新が 138 件たまっていた）
 - **512MB では dnf がメモリ不足で落ちる**（最新版のメタデータを読むだけで約 150MB）。そのため **1GB のスワップファイル** `/swapfile` を足した（`/etc/fstab` に登録。zram より優先度を低く `pri=10`）。
 - 再起動でサイトが戻るよう、`docker-compose.prod.yml` の 3 コンテナすべてに `restart: unless-stopped` を付けている（以前は API だけ無かった）。
+- **SELinux ポリシーの作り直し（`semodule -B`）はメモリを 250MB 前後使う**。pcre2・selinux-policy の更新のときに走り、512MB では止まったようになることがある。
+  初回（2026-12-05、138件）は約4時間かかった。そのとき行った対処:
+  1. API コンテナを一時的に止める（`sudo docker update --restart always muybien-api && sudo docker stop muybien-api`。
+     `unless-stopped` のまま手で止めると再起動後に戻らないので、先に `always` にする。終わったら `unless-stopped` に戻す）
+  2. それでも進まないときは `semodule` を止める。SELinux は **Permissive** なので動作には影響しない。後に続く selinux-policy の更新で作り直される
+  
+  毎日の更新は数件ずつなので、普段はここまでかからない。根本の対策はメモリ 1GB へのプラン変更。
 
 ### ファイル
 
