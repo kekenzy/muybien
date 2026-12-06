@@ -8,23 +8,24 @@
       <div class="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-blue-600/20 rounded-full blur-[120px] pointer-events-none" />
 
       <div class="relative max-w-5xl mx-auto px-4 sm:px-6 py-24 sm:py-32 w-full">
-        <div class="inline-flex items-center gap-2 border border-white/10 bg-white/5 text-white/60 text-xs px-4 py-2 rounded-full mb-8 sm:mb-10 backdrop-blur">
+        <!-- 受付中のバッジは仕事を受け付けるときだけ（lib/siteMode.ts の WORK_INTAKE） -->
+        <div v-if="WORK_INTAKE" class="inline-flex items-center gap-2 border border-white/10 bg-white/5 text-white/60 text-xs px-4 py-2 rounded-full mb-8 sm:mb-10 backdrop-blur">
           <span class="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse" />
           {{ texts.home_hero_badge || 'フリーランス受付中' }}
         </div>
 
         <h1 class="text-4xl sm:text-5xl md:text-8xl font-black text-white leading-[1.05] tracking-tight mb-6 sm:mb-8">
-          {{ texts.home_hero_title_line1 || 'Build Faster.' }}<br>
+          {{ texts.home_hero_title_line1 || "Hi, I'm Kenji." }}<br>
           <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-300">
-            {{ texts.home_hero_title_line2 || 'Ship Smarter.' }}
+            {{ texts.home_hero_title_line2 || 'I build things.' }}
           </span>
         </h1>
 
         <p class="text-white/50 text-base sm:text-lg md:text-xl max-w-xl mb-10 sm:mb-12 leading-relaxed whitespace-pre-line">
-          {{ texts.home_hero_subtitle || 'AI × Django × AWS で、あなたのプロダクトを最速で動かすエンジニア。' }}
+          {{ texts.home_hero_subtitle || 'AI × Django × AWS で、ものづくりを楽しむエンジニア。\nつくったものや日々のことを載せています。' }}
         </p>
 
-        <div class="flex flex-wrap gap-4">
+        <div v-if="WORK_INTAKE" class="flex flex-wrap gap-4">
           <router-link
             to="/services"
             class="group flex items-center gap-2 bg-white text-gray-900 px-7 py-3.5 rounded-full text-sm font-semibold hover:bg-gray-100 transition-colors"
@@ -40,8 +41,24 @@
           </router-link>
         </div>
 
-        <!-- Stats -->
-        <div class="flex flex-wrap gap-6 sm:gap-10 mt-16 sm:mt-20 border-t border-white/10 pt-8 sm:pt-10">
+        <div v-else class="flex flex-wrap gap-4">
+          <router-link
+            to="/profile"
+            class="group flex items-center gap-2 bg-white text-gray-900 px-7 py-3.5 rounded-full text-sm font-semibold hover:bg-gray-100 transition-colors"
+          >
+            プロフィール
+            <ArrowRight class="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+          </router-link>
+          <router-link
+            to="/portfolio"
+            class="flex items-center gap-2 border border-white/20 text-white/80 px-7 py-3.5 rounded-full text-sm font-medium hover:border-white/40 hover:text-white transition-colors"
+          >
+            つくったもの
+          </router-link>
+        </div>
+
+        <!-- Stats（納品数など仕事向けの数字なので、WORK_INTAKE のときだけ） -->
+        <div v-if="WORK_INTAKE && stats.length > 0" class="flex flex-wrap gap-6 sm:gap-10 mt-16 sm:mt-20 border-t border-white/10 pt-8 sm:pt-10">
           <div v-for="stat in stats" :key="stat.label">
             <div class="text-2xl sm:text-3xl font-black text-white">{{ stat.value }}</div>
             <div class="text-white/40 text-xs mt-1">{{ stat.label }}</div>
@@ -82,7 +99,7 @@
       <div class="max-w-4xl mx-auto">
         <div class="text-center mb-16">
           <span class="text-xs font-semibold tracking-widest text-primary uppercase">Stack</span>
-          <h2 class="text-3xl font-bold mt-2 text-gray-900">{{ texts.home_stack_heading || '使いこなす技術' }}</h2>
+          <h2 class="text-3xl font-bold mt-2 text-gray-900">{{ texts.home_stack_heading || 'よく使う技術' }}</h2>
         </div>
         <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
           <div
@@ -98,8 +115,8 @@
       </div>
     </section>
 
-    <!-- CTA -->
-    <section class="py-24 px-6 bg-[#080c14]">
+    <!-- CTA（相談・お問い合わせへの誘導なので、WORK_INTAKE のときだけ） -->
+    <section v-if="WORK_INTAKE" class="py-24 px-6 bg-[#080c14]">
       <div class="max-w-2xl mx-auto text-center">
         <h2 class="text-3xl sm:text-4xl md:text-5xl font-black text-white mb-6 leading-tight whitespace-pre-line">
           {{ texts.home_cta_title || '一緒に、速く\nつくりましょう。' }}
@@ -120,6 +137,7 @@
 import { onMounted, ref } from 'vue'
 import { ArrowRight, Bot, Server, Layers, Zap, Database, Cloud } from 'lucide-vue-next'
 import { fetchPublicAnnouncements, fetchSiteContent, type Announcement } from '../lib/api'
+import { WORK_INTAKE } from '../lib/siteMode'
 
 const ICONS: Record<string, any> = { Bot, Server, Layers, Zap, Database, Cloud }
 function iconFor(name: string) {

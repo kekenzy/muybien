@@ -60,7 +60,7 @@ interface Work {
   url?: string
 }
 
-const heading = ref('実績・ポートフォリオ')
+const heading = ref('つくったもの')
 const works = ref<Work[]>([])
 
 async function load() {

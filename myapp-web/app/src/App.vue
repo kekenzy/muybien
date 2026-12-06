@@ -22,12 +22,14 @@
             {{ item.label }}
           </router-link>
           <router-link
+            v-if="WORK_INTAKE"
             to="/contact"
             class="text-sm border border-white/20 text-white/80 px-4 py-2 rounded-full hover:border-white/50 hover:text-white transition-colors"
           >
             お問い合わせ
           </router-link>
           <router-link
+            v-if="WORK_INTAKE"
             to="/portal/login"
             class="text-sm bg-primary text-black px-4 py-2 rounded-full font-medium hover:opacity-90 transition-opacity"
           >
@@ -76,6 +78,7 @@
               {{ item.label }}
             </router-link>
             <router-link
+              v-if="WORK_INTAKE"
               to="/contact"
               class="mt-2 text-center border border-white/20 text-white px-4 py-3 rounded-full text-sm font-medium hover:border-white/50 transition-colors"
               @click="closeMenu"
@@ -83,6 +86,7 @@
               お問い合わせ
             </router-link>
             <router-link
+              v-if="WORK_INTAKE"
               to="/portal/login"
               class="text-center bg-primary text-black px-4 py-3 rounded-full text-sm font-medium hover:opacity-90 transition-opacity"
               @click="closeMenu"
@@ -100,7 +104,7 @@
 
     <footer class="border-t border-white/10 bg-[#080c14] py-8 px-4 text-center text-sm text-white/30">
       <nav class="flex flex-wrap justify-center gap-x-6 gap-y-2 mb-4" aria-label="フッター">
-        <router-link v-if="!LAB_ONLY" to="/contact" class="text-white/50 hover:text-white transition-colors">お問い合わせ</router-link>
+        <router-link v-if="!LAB_ONLY && WORK_INTAKE" to="/contact" class="text-white/50 hover:text-white transition-colors">お問い合わせ</router-link>
         <router-link to="/privacy" class="text-white/50 hover:text-white transition-colors">プライバシーポリシー</router-link>
       </nav>
       <p>© 2024 永井謙史 All rights reserved.</p>
@@ -112,7 +116,7 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { Menu, X } from 'lucide-vue-next'
-import { LAB_ONLY } from './lib/siteMode'
+import { LAB_ONLY, WORK_INTAKE } from './lib/siteMode'
 
 const route = useRoute()
 const isBareRoute = computed(() => route.path.startsWith('/lab') || route.path.startsWith('/portal'))
@@ -121,7 +125,7 @@ const menuOpen = ref(false)
 const navItems = [
   { label: 'ホーム', to: '/' },
   { label: 'プロフィール', to: '/profile' },
-  { label: 'サービス', to: '/services' },
+  ...(WORK_INTAKE ? [{ label: 'サービス', to: '/services' }] : []),
   { label: 'ポートフォリオ', to: '/portfolio' },
 ]
 
