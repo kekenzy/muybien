@@ -1,0 +1,13 @@
+# 起動時: OS 更新による再起動だったときだけ、サイトが戻ったかを確かめる（戻らなければ error を通知）
+[Unit]
+Description=MuyBien check site after OS update reboot
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/home/ec2-user/muybien/deploy/os-update/muybien-os-update.sh after-boot
+TimeoutStartSec=15min
+
+[Install]
+WantedBy=multi-user.target

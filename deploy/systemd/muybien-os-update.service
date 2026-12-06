@@ -1,0 +1,10 @@
+# OS のセキュリティ更新（dnf-automatic）。再起動が必要なら再起動する。失敗したら error を通知する
+[Unit]
+Description=MuyBien OS security updates (dnf-automatic, security only)
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/home/ec2-user/muybien/deploy/os-update/muybien-os-update.sh run
+TimeoutStartSec=2h
