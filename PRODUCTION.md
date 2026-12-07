@@ -531,7 +531,8 @@ sudo python3 deploy/alert/muybien_alert.py notify --kind error --force --summary
 
 - logrotate は OS 付属の `logrotate.timer`（毎日）で動く。
 - `copytruncate` なので、ファイル名は変わらない。nginx・Django を止めずに切り替えられ、fail2ban（`backend = polling`）は同じファイルを読み続ける。
-  ただし fail2ban はまだ本番に入っていない（[docs/ALERTS.md](docs/ALERTS.md)）。入れるときに、切り替えたあとも検知できることを確かめる。
+  fail2ban は 2026-12-07 に本番へ入れた（[docs/ALERTS.md](docs/ALERTS.md)）。切り替えのあとも検知が続くかは、最初の切り替え（翌日）のあとに
+  `sudo docker exec muybien-fail2ban fail2ban-client status muybien-scan` の `Total failed` が増え続けることで確かめる（未確認）。
 
 入れ方（`ssh muy` で、`cd /home/ec2-user/muybien`）:
 

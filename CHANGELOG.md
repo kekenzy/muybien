@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 2026-12-07 — fail2ban と死活確認を本番に入れた
+
+- 本番で [docs/ALERTS.md](docs/ALERTS.md) の手順1〜6を実施。fail2ban（`sshd`・`nginx-limit-req`・`muybien-auth`・`muybien-scan`）と5分ごとの死活確認が動き始めた。それまでは設定がリポジトリにあるだけで、本番では動いていなかった
+- `.env.prod` に `ALERT_SERVER_NAME` を追記し、rsyslog を入れて `/var/log/secure` を出した
+- 遮断（192.0.2.1 で試して解除）と通知メール、`make prod-alert-test` の2通が届くことを確認
+
 ## 2026-12-07 — `.env` などを探すアクセスを 404 にし、繰り返す IP を遮断する
 
 - nginx（`nginx/conf.d/production.conf`）: `.` で始まるファイル・フォルダ（`/.env`・`/.git/`・`/.aws/` など）を 404 にした。それまでは SPA の `try_files` で `/.env` にトップ画面が 200 で返っていた（`.env.prod` は公開フォルダの外にあり、中身は漏れていない）。`/.well-known/` は除き、80 番の `/.well-known/acme-challenge/`（証明書の更新）は `^~` で先に決めるようにした
