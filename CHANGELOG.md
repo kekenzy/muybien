@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## 2026-12-07 — `.env` などを探すアクセスを 404 にし、繰り返す IP を遮断する
+
+- nginx（`nginx/conf.d/production.conf`）: `.` で始まるファイル・フォルダ（`/.env`・`/.git/`・`/.aws/` など）を 404 にした。それまでは SPA の `try_files` で `/.env` にトップ画面が 200 で返っていた（`.env.prod` は公開フォルダの外にあり、中身は漏れていない）。`/.well-known/` は除き、80 番の `/.well-known/acme-challenge/`（証明書の更新）は `^~` で先に決めるようにした
+- nginx: 80 番へのアクセスも fail2ban が読むログファイル（`/var/log/muybien-nginx/access.log`）に書くようにした（80 番だけを探しに来る IP も数えるため）
+- fail2ban: jail `muybien-scan`（`deploy/fail2ban/filter.d/muybien-scan.conf`）を追加。`.env`・`.git/`・`.aws/`・WordPress・phpMyAdmin・PHP のシェルなど、このサイトに無いものへのアクセスが 10分に3回で1日遮断（繰り返せば倍々で最長1週間）し、`[ALERT][MuyBienBase][intrusion]` で通知する
+- 反映には、デプロイのあと本番で fail2ban のコンテナの再起動が要る（手順は [docs/ALERTS.md](docs/ALERTS.md)）
+
 ## 2026-12-06 — 個人のホームページとして再公開（仕事の受付はしない・Stella Studio と分ける）
 
 - `src/lib/siteMode.ts`: `LAB_ONLY = false` に戻し、新しく `WORK_INTAKE = false` を追加。トップ・プロフィール・ポートフォリオ・お知らせを出し、サービス（料金）・お問い合わせ・顧客ポータル（`/portal`）はルートとメニューから外して、開かれたらトップへ移す
