@@ -170,6 +170,21 @@ make prod-alert-test
 ローカルで Django 側だけ試すときは `make alert-test`（Mailpit http://localhost:8025 に届く）。
 サーバー側スクリプトは `--dry-run` で送らずに中身を表示できる。
 
+## 本番への導入（2026-12-07）
+
+上の手順1〜6を本番で行った。
+
+- `.env.prod` に `ALERT_SERVER_NAME=muybien-lightsail` を追記（追記前の写しはサーバーの `~/env.prod.bak-202612070624`）し、API を作り直した。
+- rsyslog を入れて `/var/log/secure` を出した。logrotate（`/etc/logrotate.d/muybien-nginx`）は以前から入っていた。
+- `muybien-alert-tick.timer` を有効にし、1回動かして正常に終わることを確認。
+- fail2ban 1.1.0 を起動し、`sshd`・`nginx-limit-req`・`muybien-auth`・`muybien-scan` の4つが動くことを確認。
+  確認用に叩いた `/.env` などが10分の窓から外れるのを待ってから起動した（起動時に、10分以内のログは数えられるため）。
+- `muybien-scan` に 192.0.2.1 を手で遮断し、`DOCKER-USER` → `f2b-muybien-scan` に REJECT が入ること、
+  `[ALERT][MuyBienBase][intrusion] fail2ban の muybien-scan の検知を遮断 192.0.2.1` が届くことを確認して解除した。
+- `make prod-alert-test` の2通（`error`・`intrusion`）が届いた。
+- 導入時点で、アクセスログには `.env` を含む行が 1,376 行あった（それまでは遮断していなかった）。
+- まだ確かめていないこと: nginx のログの切り替え（毎日）のあとも検知が続くか。SSH の失敗で実際に遮断されるか。
+
 ## 確かめたこと（ローカル）
 
 - Django のテスト（`core/tests.py`）: 件名の形・15分の間隔とまとめ・500 の本文にトークンやリクエストの中身が入らないこと・
