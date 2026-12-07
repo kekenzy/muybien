@@ -12,7 +12,7 @@ DoS（大量アクセス）・不正侵入の試み・アプリの異常・サ�
 | 種類 | 意味 | 送るもの |
 |------|------|----------|
 | `dos` | 大量アクセス・回数制限の多発 | Django の回数制限の多発 / fail2ban が nginx の回数制限で遮断 |
-| `intrusion` | 不正なログインの試み・遮断の記録 | Lab ログインのアカウントロック / fail2ban が SSH・ログイン API の失敗で遮断 |
+| `intrusion` | 不正なログインの試み・遮断の記録 | Lab ログインのアカウントロック / fail2ban が SSH・ログイン API の失敗・`.env` などの探索で遮断 |
 | `error` | アプリの異常 | Django の 500 エラー |
 | `down` | サービスが止まった | 5分ごとの死活確認が2回続けて失敗（復旧したらもう1通） |
 
@@ -56,6 +56,7 @@ DoS（大量アクセス）・不正侵入の試み・アプリの異常・サ�
 | fail2ban `sshd` | SSH ログイン失敗 **10分に5回** | その IP を1時間遮断（INPUT） | 自分の IP を `ignoreip` に足せる |
 | fail2ban `nginx-limit-req` | nginx の回数制限に **10分に10回** 当たる | 1時間遮断（DOCKER-USER） | 普段の利用では回数制限自体に当たらない |
 | fail2ban `muybien-auth` | ログイン系 API の失敗（400/401/429）が **10分に20回** | 1時間遮断（DOCKER-USER） | `auth/refresh`・`auth/me` の 401（トークン切れ）は数えない |
+| fail2ban `muybien-scan` | このサイトに無いもの（`.env`・`.git/`・`.aws/`・WordPress・phpMyAdmin・PHP のシェルなど）へのアクセスが **10分に3回** | **1日遮断**（DOCKER-USER）、通知は `intrusion` | SPA と API だけのサイトなので正しい利用では当たらない。リファラやクエリに `wp-admin` などが入っていても数えない。`/.well-known/` は数えない |
 
 - fail2ban の遮断は、繰り返すたびに倍々に延びる（最長1週間）。
 - `ignoreip` は `127.0.0.1/8 ::1 172.16.0.0/12`（自分自身と Docker 内部）。自宅・事務所の固定 IP があれば
@@ -70,7 +71,7 @@ DoS（大量アクセス）・不正侵入の試み・アプリの異常・サ�
 | `myapp-api/django/core/alerts.py` | 件名・間隔・まとめ送信。500 エラー用のハンドラ（`AdminEmailHandler` を継承） |
 | `myapp-api/django/core/throttling.py` | `AlertingScopedRateThrottle`（止めた件数を数えて `dos` を送る） |
 | `myapp-api/django/core/management/commands/alert.py` | `manage.py alert test` / `manage.py alert flush` |
-| `nginx/conf.d/production.conf` | `limit_req` と、fail2ban 用のログファイル出力 |
+| `nginx/conf.d/production.conf` | `limit_req`、`.` で始まるファイル（`/.env` など）の 404、fail2ban 用のログファイル出力（80 番・443 番とも） |
 | `deploy/fail2ban/` | fail2ban（Docker）の jail・filter・action と `docker-compose.yml` |
 | `deploy/alert/muybien_alert.py` | サーバー側の通知スクリプト（標準ライブラリのみ） |
 | `deploy/systemd/muybien-alert-tick.{service,timer}` | 5分ごとの死活確認とまとめ送信 |
@@ -117,7 +118,7 @@ sudo logrotate -d /etc/logrotate.d/muybien-nginx   # 試し実行（何もしな
 sudo mkdir -p /var/lib/muybien-fail2ban /var/lib/muybien-alert
 cd /home/ec2-user/muybien/deploy/fail2ban
 sudo docker compose up -d
-sudo docker exec muybien-fail2ban fail2ban-client status          # sshd・nginx-limit-req・muybien-auth の3つ
+sudo docker exec muybien-fail2ban fail2ban-client status          # sshd・nginx-limit-req・muybien-auth・muybien-scan の4つ
 ```
 
 遮断が効くかの確認（文書用の IP 192.0.2.1 を使う。通知が1通届く）:
@@ -132,6 +133,16 @@ sudo docker exec muybien-fail2ban fail2ban-client set muybien-auth unbanip 192.0
 - nginx は Docker で動くので、ホストの INPUT ではなく **DOCKER-USER** チェーンで止めている（INPUT に入れても Docker の転送が先に通ってしまう）。
 - Docker を再起動したあとは、念のため `sudo docker restart muybien-fail2ban` で遮断のルールを入れ直す。
 - iptables の方式（nft / legacy）は自動判定（`IPTABLES_MODE=auto`）。Amazon Linux 2023 の Docker は nft。
+
+### fail2ban を入れたあとで jail・filter を変えたとき
+
+`make prod-deploy`（rsync）で `deploy/fail2ban/` が置き換わるので、コンテナを再起動して読み直させる。
+
+```bash
+cd /home/ec2-user/muybien/deploy/fail2ban
+sudo docker restart muybien-fail2ban
+sudo docker exec muybien-fail2ban fail2ban-client status
+```
 
 ### 5. 5分ごとのタイマー（死活確認・まとめ送信）
 
@@ -166,3 +177,8 @@ make prod-alert-test
 - `nginx -t` で設定の文法。
 - fail2ban 1.1.0（`crazymax/fail2ban:1.1.0`）の `fail2ban-regex` で、攻撃の行だけが当たり `auth/refresh`・`auth/me` の 401 は当たらないこと。
   実際にコンテナで jail を動かし、遮断 → 通知メール（Mailpit）までを確認。
+- 2026-12-07 `muybien-scan` を追加したとき: nginx 1.30 に本番の設定を載せ（証明書は自己署名）、`nginx -t` が通ること、
+  443 番で `/.env`・`/.env.prod`・`/.git/config`・`/static/.env`・`/v1/api/.env` が 404、`/`・`/lab` は 200（SPA）、
+  80 番で `/.well-known/acme-challenge/` が 200、`/.env` が 404、ほかは 301 で、80 番のアクセスもログファイルに書かれることを確認。
+  `fail2ban-regex`（1.1.0）で攻撃の行 8 件だけが当たり、通常のページ・API・`acme-challenge`・リファラに `wp-admin` がある行・
+  `/static/admin/`（Django Admin の静的ファイル）は当たらないこと、`fail2ban-client -t` で jail 全体の設定が通ることを確認。

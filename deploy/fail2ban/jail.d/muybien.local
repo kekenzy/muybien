@@ -43,3 +43,16 @@ chain = DOCKER-USER
 backend = polling
 logpath = /var/log/muybien-nginx/access.log
 maxretry = 20
+
+# .env・.git・WordPress・phpMyAdmin など、このサイトに無いものを探しに来る IP（filter.d/muybien-scan.conf）。
+# 正しい利用では当たらないので、10分に3回で1日遮断する（繰り返せば倍々に延びる。最長1週間）
+[muybien-scan]
+enabled = true
+filter = muybien-scan
+port = http,https
+chain = DOCKER-USER
+backend = polling
+logpath = /var/log/muybien-nginx/access.log
+findtime = 10m
+maxretry = 3
+bantime = 1d
