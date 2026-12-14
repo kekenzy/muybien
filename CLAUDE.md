@@ -155,4 +155,4 @@ make prod-down              # 本番停止
 | `WORK_INTAKE_ENABLED` | `true` でお問い合わせ・顧客ポータルの API（`/v1/api/contact`・`/v1/api/portal/*`）を出す（既定は無効で 404。ローカルは既定で有効）。フロントの `WORK_INTAKE` とそろえる |
 | `FRONTEND_BASE_URL` | 招待メールのリンク先（本番は公開 URL。未設定だと localhost） |
 | `AWS_SES_*` | 本番メール送信用 AWS SES 設定 |
-| `ALERT_EMAIL` | 異常・攻撃の通知先（既定 kekenzy@gmail.com。件名 `[ALERT][MuyBienBase][種類] 要約`。詳細は [docs/ALERTS.md](docs/ALERTS.md)） |
+| `ALERT_EMAIL` | 異常・攻撃の通知先（既定 stellastudio4xx@gmail.com。件名 `[ALERT][MuyBienBase][種類] 要約`。詳細は [docs/ALERTS.md](docs/ALERTS.md)） |

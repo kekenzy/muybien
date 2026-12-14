@@ -1,5 +1,5 @@
 #!/bin/bash
-# 本番からテスト通知を送る（kekenzy@gmail.com 宛て。Django 側 1 通 + サーバー側 1 通）
+# 本番からテスト通知を送る（stellastudio4xx@gmail.com 宛て。Django 側 1 通 + サーバー側 1 通）
 # 件名: [ALERT][MuyBienBase][error] テスト通知です… / [ALERT][MuyBienBase][intrusion] テスト通知です…
 
 set -e

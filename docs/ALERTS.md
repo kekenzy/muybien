@@ -1,7 +1,7 @@
 # 異常・攻撃の通知（アラートメール）
 
 DoS（大量アクセス）・不正侵入の試み・アプリの異常・サイトの停止を検知したら、
-**kekenzy＠gmail.com** へメールで知らせる。届いたメールは司令塔（`_hub`）の定期タスクが Gmail で読み、まとめて報告する。
+**stellastudio4xx@gmail.com**（Stella Studio の受信箱。全アプリ共通）へメールで知らせる。
 
 ## 件名の決まり（全プロジェクト共通。変えないこと）
 
@@ -39,7 +39,7 @@ DoS（大量アクセス）・不正侵入の試み・アプリの異常・サ�
                │ systemd タイマー（5分）→ 死活確認・まとめ送信 ┘              │
                └──────────────────────────────────────────────────────────┘
                                                         ↓
-                                              kekenzy＠gmail.com → 司令塔の定期タスク
+                                              stellastudio4xx@gmail.com
 ```
 
 送信はどれも `.env.prod` の `EMAIL_*`（AWS SES の SMTP）を使う。サーバーに別のメールの仕組みは入れない。
@@ -92,7 +92,7 @@ cd /home/ec2-user/muybien
 echo 'ALERT_SERVER_NAME=muybien-lightsail' >> .env.prod
 ```
 
-`ALERT_EMAIL` は未設定なら `kekenzy@gmail.com`。`DEFAULT_FROM_EMAIL` は SES で認証済みの差出人であること。
+`ALERT_EMAIL` は未設定なら `stellastudio4xx@gmail.com`。`DEFAULT_FROM_EMAIL` は SES で認証済みの差出人であること。
 追記したら `sudo docker compose -f docker-compose.prod.yml up -d myapp-api` で API を作り直す（env_file は再作成で読み直す）。
 
 ### 2. SSH のログをファイルに出す（rsyslog）
@@ -158,7 +158,7 @@ sudo systemctl start muybien-alert-tick.service && sudo journalctl -u muybien-al
 
 ### 6. テスト通知
 
-ローカル PC から（kekenzy＠gmail.com へ実際に2通届く）:
+ローカル PC から（stellastudio4xx@gmail.com へ実際に2通届く）:
 
 ```bash
 make prod-alert-test

@@ -1,5 +1,5 @@
 # MuyBien の fail2ban 設定（deploy/fail2ban/docker-compose.yml のコンテナが読む）
-# 遮断したら deploy/alert/muybien_alert.py で kekenzy＠gmail.com へ通知する（件名 [ALERT][MuyBienBase][種類] ...）
+# 遮断したら deploy/alert/muybien_alert.py で stellastudio4xx@gmail.com へ通知する（件名 [ALERT][MuyBienBase][種類] ...）
 
 [DEFAULT]
 # 遮断しないアクセス元。自宅・事務所の固定 IP があれば、空白区切りで足す

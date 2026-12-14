@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 2026-12-14 — 異常通知の宛先を Stella Studio に変更
+
+- `[ALERT][MuyBienBase]…` の通知（Django・fail2ban・死活確認・OS の更新）の宛先の既定値を、個人の Gmail から stellastudio4xx@gmail.com に変更。ほかのアプリと同じ受信箱に集める
+- 本番の `.env.prod` に `ALERT_EMAIL` があるときは、そちらが優先される。反映にはデプロイが要る
+- `/privacy` に出している個人の連絡先は変えていない
+
 ## 2026-12-07 — fail2ban と死活確認を本番に入れた
 
 - 本番で [docs/ALERTS.md](docs/ALERTS.md) の手順1〜6を実施。fail2ban（`sshd`・`nginx-limit-req`・`muybien-auth`・`muybien-scan`）と5分ごとの死活確認が動き始めた。それまでは設定がリポジトリにあるだけで、本番では動いていなかった
