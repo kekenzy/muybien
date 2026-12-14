@@ -510,7 +510,7 @@ systemctl list-timers muybien-os-update.timer      # 次に動く時刻
 sudo tail -n 50 /var/log/muybien-os-update.log     # 前回の結果
 sudo dnf -q updateinfo list --security | wc -l     # 残っているセキュリティ更新（0 が正常）
 sudo dnf -q needs-restarting -r                    # 再起動待ちが無いか
-# 通知のテスト（kekenzy＠gmail.com へ1通届く）
+# 通知のテスト（stellastudio4xx@gmail.com へ1通届く）
 sudo python3 deploy/alert/muybien_alert.py notify --kind error --force --summary 'テスト通知です（対応は不要です・OS 更新）' --body 'OS 更新の通知のテスト'
 ```
 

@@ -14,7 +14,7 @@ from core.alerts import AlertAdminEmailHandler, send_alert
 User = get_user_model()
 
 ALERT_SETTINGS = dict(
-    ADMINS=[('MuyBien Alert', 'kekenzy@gmail.com')],
+    ADMINS=[('MuyBien Alert', 'stellastudio4xx@gmail.com')],
     ALERT_SERVER_NAME='test-server',
     ALERT_COOLDOWN_SECONDS=900,
 )
@@ -31,7 +31,7 @@ class SendAlertTests(TestCase):
         self.assertEqual(len(mail.outbox), 1)
         message = mail.outbox[0]
         self.assertEqual(message.subject, '[ALERT][MuyBienBase][dos] 要約')
-        self.assertEqual(message.to, ['kekenzy@gmail.com'])
+        self.assertEqual(message.to, ['stellastudio4xx@gmail.com'])
         self.assertIn('サーバー: test-server', message.body)
 
     def test_same_kind_is_held_during_cooldown_and_sent_with_next(self):

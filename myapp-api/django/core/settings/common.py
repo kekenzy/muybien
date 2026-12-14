@@ -133,8 +133,8 @@ STRIPE_SECRET_KEY = os.environ.get('STRIPE_SECRET_KEY', '')
 STRIPE_PUBLISHABLE_KEY = os.environ.get('STRIPE_PUBLISHABLE_KEY', '')
 
 # 異常・攻撃の通知（core/alerts.py）。件名は [ALERT][MuyBienBase][dos|intrusion|error|down] 要約
-# 届いたメールは司令塔の定期タスクが Gmail で読むので、宛先と件名の形は変えないこと
-ALERT_EMAIL = os.environ.get('ALERT_EMAIL', 'kekenzy@gmail.com').strip()
+# 宛先は全アプリ共通の Stella Studio の受信箱（変えるときは .env.prod の ALERT_EMAIL）。件名の形も共通なので変えないこと
+ALERT_EMAIL = os.environ.get('ALERT_EMAIL', 'stellastudio4xx@gmail.com').strip()
 ALERT_PROJECT = 'MuyBienBase'
 ALERT_SERVER_NAME = os.environ.get('ALERT_SERVER_NAME', '').strip()
 ALERT_COOLDOWN_SECONDS = int(os.environ.get('ALERT_COOLDOWN_SECONDS', 15 * 60))

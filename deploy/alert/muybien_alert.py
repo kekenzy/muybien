@@ -63,7 +63,7 @@ class Notifier:
         self.env = env
         self.state_dir = state_dir
         self.dry_run = dry_run
-        self.to = env.get('ALERT_EMAIL', 'kekenzy@gmail.com').strip()
+        self.to = env.get('ALERT_EMAIL', 'stellastudio4xx@gmail.com').strip()
         self.cooldown = int(env.get('ALERT_COOLDOWN_SECONDS') or 15 * 60)
         self.server = env.get('ALERT_SERVER_NAME') or socket.gethostname()
         self.site = env.get('FRONTEND_BASE_URL', '')
