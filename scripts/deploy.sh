@@ -184,6 +184,13 @@ if ! ssh -o ConnectTimeout=10 "${SSH_HOST}" "echo 'SSH接続成功'" 2>/dev/null
 fi
 echo "✅ SSH 接続成功"
 
+# DB の退避。ファイルを転送する前に取り、取れなければ何も変えずに止める
+echo "💾 デプロイ前に DB を退避中..."
+if ! ssh "${SSH_HOST}" 'bash -s' < "$SCRIPT_DIR/backup_db.sh"; then
+    echo "❌ DB を退避できなかったので、デプロイを止めます（コードもデータも変えていません）。"
+    exit 1
+fi
+
 # フロントエンドビルド
 echo "📦 フロントエンドをビルド中..."
 cd "$PROJECT_ROOT/myapp-web/app"
@@ -211,7 +218,7 @@ ssh "${SSH_HOST}" "chmod -R a+rX ${PROD_DIR}/myapp-web/app/dist"
 
 # リモートでデプロイスクリプト実行
 echo "🔄 本番コンテナを起動中..."
-# BUILD=1 make deploy のときにリモートでもイメージを作り直す（渡さないと requirements の変更が反映されない）
+# requirements の変更はサーバー側で自動で入る。BUILD=1 make deploy はイメージを丸ごと作り直す（Dockerfile を変えたとき）
 ssh "${SSH_HOST}" "BUILD=${BUILD:-} PROD_DIR=${PROD_DIR} PROD_DOMAIN=${PROD_DOMAIN} COMPOSE_FILE=${COMPOSE_FILE} bash ${PROD_DIR}/scripts/deploy_lightsail.sh"
 
 echo ""

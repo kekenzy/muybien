@@ -332,3 +332,12 @@ API コンテナの起動失敗（DB 接続エラー、SECRET_KEY 未設定等�
 | [SSL_SETUP.md](SSL_SETUP.md) | HTTPS 設定 |
 | [LIGHTSAIL_NETWORK_SETUP.md](LIGHTSAIL_NETWORK_SETUP.md) | ネットワーク |
 | [DOCUMENTATION.md](DOCUMENTATION.md) | 索引 |
+
+
+## デプロイ前の DB 退避
+
+`make deploy` は、コードやデータを変える前に、サーバーの `~/backups/` へ DB のコピーを取る（`db_before_deploy_<日時>`、直近 20 回分）。取れなかったときは、デプロイを始めずに止まる。写真などのアップロードファイルは含まない。同じサーバーの中なので、サーバー故障への備えにはならない。
+
+## ライブラリのバージョンアップ
+
+`myapp-api/django/requirements.txt` を変えて `make deploy` すると、サーバーが違いを見つけ、今のイメージの上に `pip install` の層を足す（`scripts/refresh_requirements.sh`）。`BUILD=1` は、`Dockerfile_prd` を変えたときと、イメージを丸ごと作り直したいときだけ付ける。
