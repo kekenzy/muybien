@@ -1,0 +1,26 @@
+name: 依存ライブラリの脆弱性チェック
+
+# 週1回（月曜 9:17 JST）、requirements.txt に既知の脆弱性があるかを調べる。
+# 見つかるとこのワークフローが失敗し、GitHub からメールで知らせが来る。直すのは人が決める（自動では上げない）。
+# 中身は Actions の実行ログに、ライブラリ名・今の版・直った版で出る。
+on:
+  schedule:
+    - cron: '17 0 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pip-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: pip-audit を入れる
+        run: python -m pip install pip-audit
+      - name: 既知の脆弱性を調べる
+        run: pip-audit -r myapp-api/django/requirements.txt

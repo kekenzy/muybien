@@ -65,7 +65,12 @@ fi
 
 # ソースと dist はボリュームマウントなので、通常はイメージを作り直さない。
 # python:3.11-slim が変わると gcc の apt からやり直しになり、512MB のインスタンスが固まる。
-# Dockerfile や requirements を変えたときだけ BUILD=1 make deploy
+# requirements の変更は refresh_requirements.sh が検知して入れる。
+# Dockerfile を変えたときだけ BUILD=1 make deploy
+if [ "${BUILD:-}" != "1" ]; then
+    bash "$SCRIPT_DIR/refresh_requirements.sh"
+fi
+
 if [ "${BUILD:-}" = "1" ]; then
     echo "🐳 Docker イメージをビルドして起動中..."
     $DOCKER compose -f "$COMPOSE_FILE" up --build -d
