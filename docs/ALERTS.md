@@ -156,6 +156,19 @@ sudo systemctl start muybien-alert-tick.service && sudo journalctl -u muybien-al
 死活確認の URL は `FRONTEND_BASE_URL` + `/v1/api/site-content`（`ALERT_HEALTH_URL` で変更可）。
 サーバー自身から確かめるので、サーバーごと止まったときは届かない（そのときは司令塔側で「通知も来ない」ことに気づく必要がある）。
 
+### 導入の最後に: jail がログを読めているかを確かめる（必ず）
+
+```bash
+sudo install -m 755 /home/ec2-user/muybien/deploy/alert/fail2ban_check.sh /usr/local/bin/muybien-fail2ban-check
+sudo install -m 644 /home/ec2-user/muybien/deploy/systemd/muybien-fail2ban-check.service /home/ec2-user/muybien/deploy/systemd/muybien-fail2ban-check.timer /etc/systemd/system/
+sudo systemctl daemon-reload && sudo systemctl enable --now muybien-fail2ban-check.timer
+sudo /usr/local/bin/muybien-fail2ban-check --dry-run   # 「OK: すべての jail がログを読めています」と出れば完了
+```
+
+`NG` のときは導入が終わっていない（多くは jail に `backend = polling` か `auto` がない）。`fail2ban-client status` に jail の名前が出ることや、
+`fail2ban-regex` が当たることだけでは、ログを読めているかは分からない。以後は `muybien-fail2ban-check.timer` が毎日9:30（日本時間）に同じ確認をして、
+外れたら `[ALERT][MuyBienBase][error]` で知らせる。jail を足したら、スクリプトの `EXPECTED_JAILS` にも足す。
+
 ### 6. テスト通知
 
 ローカル PC から（stellastudio4xx@gmail.com へ実際に2通届く）:
