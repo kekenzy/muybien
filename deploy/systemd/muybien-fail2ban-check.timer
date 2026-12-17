@@ -1,0 +1,9 @@
+[Unit]
+Description=MuyBienBase: fail2ban がログを読めているかを毎日9:30（日本時間）に確かめる
+
+[Timer]
+OnCalendar=*-*-* 09:30:00 Asia/Tokyo
+Persistent=true
+
+[Install]
+WantedBy=timers.target

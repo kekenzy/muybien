@@ -1,0 +1,7 @@
+[Unit]
+Description=MuyBienBase: fail2ban の jail がログを読めているかを確かめ、外れていたら通知する
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/muybien-fail2ban-check
