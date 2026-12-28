@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 2026-12-27 — モンスタースイーパーのプライバシーポリシー・サポート・特商法の表記を置く
+
+- `myapp-web/app/public/monstersweeper/` に `style.css` と `privacy/`・`support/`・`legal/` の `index.html` を追加（静的なページ。ストアの掲載に使う URL）
+- 公開先: `https://muybien.jp/monstersweeper/privacy/`・`/support/`・`/legal/`。nginx の `try_files $uri $uri/` でそのまま返り、SPA には回らない。Django と nginx の設定は変えていない
+
 ## 2026-12-14 — 異常通知の宛先を Stella Studio に変更
 
 - `[ALERT][MuyBienBase]…` の通知（Django・fail2ban・死活確認・OS の更新）の宛先の既定値を、個人の Gmail から stellastudio4xx@gmail.com に変更。ほかのアプリと同じ受信箱に集める
