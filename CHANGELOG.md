@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## 2026-12-30 — 公開をモンスタースイーパーの3ページだけにし、ほかはログイン画面へ戻した
+
+- 2026-12-06 の再公開（`LAB_ONLY = false`）から、トップ・プロフィール・ポートフォリオ・お知らせが出ていた（12-28 の #18 のデプロイで新しく出たものではない）
+- `src/lib/siteMode.ts`: `LAB_ONLY = true`。SPA は Lab（未ログインは `/lab/login`）だけにし、ほかの URL は `/lab` へ移す
+- `/privacy` と `/picsco` も、`LAB_ONLY` の間はルートから外した。`/picsco/` の静的ファイルは nginx で `/lab/login` へ 302
+- Lab のログイン画面・パスワード設定画面から、プライバシーポリシーへのリンクを外した
+- 公開するのは、nginx が直接返す `/monstersweeper/privacy/`・`support/`・`legal/` だけ。画面のファイルと API は消していない
+
 ## 2026-12-27 — モンスタースイーパーのプライバシーポリシー・サポート・特商法の表記を置く
 
 - `myapp-web/app/public/monstersweeper/` に `style.css` と `privacy/`・`support/`・`legal/` の `index.html` を追加（静的なページ。ストアの掲載に使う URL）

@@ -31,7 +31,7 @@ Django REST API + Vue 3 SPA 構成。**CSS は Tailwind CSS 4**（scoped CSS / S
 - UI: `radix-vue` + `lucide-vue-next`（Tailwind で見た目を当てる）
 - ルーター: `/`, `/services`, `/portfolio`, `/profile`, `/contact`, `/privacy`, `/lab`, `/lab/login`
 - **公開範囲は `src/lib/siteMode.ts`**:
-  - `LAB_ONLY`（今は `false`）: `true` の間は `/lab`・`/privacy`・`/picsco` 以外をルートから外し、`/lab` へ移す（2026-11-24〜12-06 はこれ）
+  - `LAB_ONLY`（今は `true`）: `true` の間は `/lab` 以外をルートから外し、`/lab`（未ログインは `/lab/login`）へ移す。`/privacy` と `/picsco` も出さない（`/picsco/` は nginx でも `/lab/login` へ移す）。公開するのは静的ページの `/monstersweeper/privacy/`・`support/`・`legal/` だけ（2026-11-24〜12-06 と 2026-12-30〜）
   - `WORK_INTAKE`（今は `false`）: 仕事の受付（`/services`・`/contact`・`/portal`）を出すか。`false` の間はルート・メニュー・トップの受付中バッジと相談ボタン・実績の数字・CTA を出さず、開かれたらトップへ移す。API 側の `WORK_INTAKE_ENABLED` とそろえる
 - プライバシーポリシー（`/privacy`）の運営者・窓口は、Stella Studio 共通のものではなく永井 謙史 個人
 - axios で `/v1/api/` へリクエスト（Vite proxy 経由）

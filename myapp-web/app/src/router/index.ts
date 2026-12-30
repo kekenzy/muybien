@@ -31,6 +31,19 @@ const workIntakeRoutes: RouteRecordRaw[] = [
   { path: '/contact', component: () => import('../views/ContactView.vue') },
 ]
 
+const infoRoutes: RouteRecordRaw[] = [
+  { path: '/privacy', component: () => import('../views/PrivacyView.vue') },
+  // 静的LP（public/picsco）。Viteは /picsco/ をSPAに落とすため index.html へハード遷移する
+  {
+    path: '/picsco/:pathMatch(.*)*',
+    beforeEnter: () => {
+      window.location.replace('/picsco/index.html')
+      return false
+    },
+    component: { render: () => null },
+  },
+]
+
 const portalRoutes: RouteRecordRaw[] = [
   {
     path: '/portal',
@@ -74,16 +87,8 @@ const router = createRouter({
     // 公開ページ（LAB_ONLY の間は出さない。lib/siteMode.ts）
     ...(LAB_ONLY ? [] : publicRoutes),
     ...(!LAB_ONLY && WORK_INTAKE ? workIntakeRoutes : []),
-    { path: '/privacy', component: () => import('../views/PrivacyView.vue') },
-    // 静的LP（public/picsco）。Viteは /picsco/ をSPAに落とすため index.html へハード遷移する
-    {
-      path: '/picsco/:pathMatch(.*)*',
-      beforeEnter: () => {
-        window.location.replace('/picsco/index.html')
-        return false
-      },
-      component: { render: () => null },
-    },
+    // プライバシーポリシーとピクスコの LP も、LAB_ONLY の間は出さない
+    ...(LAB_ONLY ? [] : infoRoutes),
     {
       path: '/lab',
       component: () => import('../layouts/LabLayout.vue'),

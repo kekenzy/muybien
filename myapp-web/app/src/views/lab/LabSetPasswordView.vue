@@ -69,10 +69,11 @@
       </form>
 
       <router-link
-        :to="LAB_ONLY ? '/privacy' : '/'"
+        v-if="!LAB_ONLY"
+        to="/"
         class="block text-center text-xs text-white/50 hover:text-white/70 mt-8 transition-colors"
       >
-        {{ LAB_ONLY ? 'プライバシーポリシー' : '← サイトに戻る' }}
+        ← サイトに戻る
       </router-link>
     </div>
   </div>
