@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 2027-01-01 — 脆弱性チェックの失敗への対応と axios の更新（未デプロイ）
+
+- 12/28 に「依存ライブラリの脆弱性チェック」が失敗した。原因は Pillow 13.0.0 の CVE-2026-137940（ImageMath の割り算で落ちる）だけで、直る版はまだ無い
+- このアプリは ImageMath を使っていない（`lab/views.py` は Image・ImageOps だけ）ので、`audit.yml` の pip-audit で CVE-2026-137940 を除外した。直る版が出たら除外を外して Pillow を上げる
+- フロントの axios を 1.21.1 → 1.23.0 に上げた（`package.json` の指定は `^1.23.0`）
+
 ## 2027-01-01 — モンスタースイーパーのプライバシーポリシーに、iCloud とみんなのランキング（Game Center）を書き足した
 
 - `public/monstersweeper/privacy/`: 1条を「端末内に保存する情報」に差し替え、通信するのは課金・iCloud・みんなのランキングのときだけ、と足した

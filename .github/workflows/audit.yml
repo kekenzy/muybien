@@ -23,4 +23,7 @@ jobs:
       - name: pip-audit を入れる
         run: python -m pip install pip-audit
       - name: 既知の脆弱性を調べる
-        run: pip-audit -r myapp-api/django/requirements.txt
+        # CVE-2026-137940（Pillow 13.0.0 の ImageMath の割り算で落ちる）は除外している。
+        # このアプリは ImageMath を使っていない（使うのは Image・ImageOps だけ）。2027-01-01 時点で直る版がまだ無い。
+        # 直る版が出たら、この除外を外して Pillow を上げる。
+        run: pip-audit -r myapp-api/django/requirements.txt --ignore-vuln CVE-2026-137940
